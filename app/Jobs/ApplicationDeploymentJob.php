@@ -2299,6 +2299,12 @@ class ApplicationDeploymentJob implements ShouldBeEncrypted, ShouldQueue
     {
         $coolify_envs = collect([]);
         $local_branch = $this->branch;
+
+        // Add team-specific environment variables if team exists
+        if ($this->application->team && $this->application->team->id) {
+            $coolify_envs->put('COOLIFY_TEAM_ID', $this->application->team->id);
+        }
+
         if ($this->pull_request_id !== 0) {
             // Only add SOURCE_COMMIT for runtime OR when explicitly enabled for build-time
             // SOURCE_COMMIT changes with each commit and breaks Docker cache if included in build

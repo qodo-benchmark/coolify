@@ -98,7 +98,7 @@ class CoolifyTask implements ShouldBeEncrypted, ShouldQueue
                 if (! is_null($this->call_event_data)) {
                     event(new $eventClass($this->call_event_data));
                 } else {
-                    event(new $eventClass($this->activity->causer_id));
+                    event(new $eventClass($this->activity->id));
                 }
                 Log::info('Cleanup event dispatched after job failure', [
                     'event' => $this->call_event_on_finish,

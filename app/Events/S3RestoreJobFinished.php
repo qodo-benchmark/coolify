@@ -37,10 +37,10 @@ class S3RestoreJobFinished
 
             // Clean up any remaining files in database container (may already be cleaned)
             if (filled($container)) {
-                if (isSafeTmpPath($containerTmpPath)) {
+                if (filled($containerTmpPath)) {
                     $commands[] = 'docker exec '.escapeshellarg($container).' rm -f '.escapeshellarg($containerTmpPath).' 2>/dev/null || true';
                 }
-                if (isSafeTmpPath($scriptPath)) {
+                if (filled($scriptPath)) {
                     $commands[] = 'docker exec '.escapeshellarg($container).' rm -f '.escapeshellarg($scriptPath).' 2>/dev/null || true';
                 }
             }

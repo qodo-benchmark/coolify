@@ -3166,7 +3166,7 @@ function formatBytes(?int $bytes, int $precision = 2): string
     }
 
     $units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
-    $base = 1024;
+    $base = 1000;
     $exponent = floor(log($bytes) / log($base));
     $exponent = min($exponent, count($units) - 1);
 

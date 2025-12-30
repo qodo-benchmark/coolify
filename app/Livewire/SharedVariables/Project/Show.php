@@ -98,15 +98,13 @@ class Show extends Component
     {
         $variables = parseEnvFormatToArray($this->variables);
 
-        $changesMade = DB::transaction(function () use ($variables) {
-            // Delete removed variables
-            $deletedCount = $this->deleteRemovedVariables($variables);
+        // Delete removed variables
+        $deletedCount = $this->deleteRemovedVariables($variables);
 
-            // Update or create variables
-            $updatedCount = $this->updateOrCreateVariables($variables);
+        // Update or create variables
+        $updatedCount = $this->updateOrCreateVariables($variables);
 
-            return $deletedCount > 0 || $updatedCount > 0;
-        });
+        $changesMade = $deletedCount > 0 || $updatedCount > 0;
 
         if ($changesMade) {
             $this->dispatch('success', 'Environment variables updated.');

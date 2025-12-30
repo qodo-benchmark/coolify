@@ -2237,7 +2237,7 @@ class ApplicationDeploymentJob implements ShouldBeEncrypted, ShouldQueue
         $this->env_nixpacks_args = $this->env_nixpacks_args->implode(' ');
     }
 
-    private function generate_coolify_env_variables(bool $forBuildTime = false): Collection
+    private function generate_coolify_env_variables(bool $forBuildTime = true): Collection
     {
         $coolify_envs = collect([]);
         $local_branch = $this->branch;
@@ -3301,7 +3301,7 @@ COPY ./nginx.conf /etc/nginx/conf.d/default.conf");
         if (! $this->secrets_hash_key) {
             // Use APP_KEY as deterministic hash key to preserve Docker build cache
             // Random keys would change every deployment, breaking cache even when secrets haven't changed
-            $this->secrets_hash_key = config('app.key');
+            $this->secrets_hash_key = hash('sha256', config('app.key'));
         }
 
         if ($variables instanceof Collection) {

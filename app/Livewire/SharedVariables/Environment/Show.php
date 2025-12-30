@@ -130,7 +130,9 @@ class Show extends Component
             return 0;
         }
 
-        $this->environment->environment_variables()->whereNotIn('key', array_keys($variables))->delete();
+        $variablesToDelete->each(function ($variable) {
+            $variable->delete();
+        });
 
         return $variablesToDelete->count();
     }

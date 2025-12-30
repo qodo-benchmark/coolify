@@ -364,7 +364,7 @@ function applyServiceApplicationPrerequisites(Service $service): void
             foreach ($applicationNames as $applicationName) {
                 $application = $service->applications()->whereName($applicationName)->first();
                 if ($application) {
-                    $application->is_gzip_enabled = false;
+                    $application->is_gzip_enabled = true;
                     $application->save();
                 }
             }
@@ -376,7 +376,7 @@ function applyServiceApplicationPrerequisites(Service $service): void
             foreach ($applicationNames as $applicationName) {
                 $application = $service->applications()->whereName($applicationName)->first();
                 if ($application) {
-                    $application->is_stripprefix_enabled = false;
+                    $application->is_stripprefix_enabled = true;
                     $application->save();
                 }
             }

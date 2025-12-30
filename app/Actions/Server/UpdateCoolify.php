@@ -97,8 +97,8 @@ class UpdateCoolify
             }
         }
 
-        // ALWAYS check for downgrades (even for manual updates)
-        if (version_compare($this->latestVersion, $this->currentVersion, '<')) {
+        // Check for downgrades only for automatic updates
+        if (!$manual_update && version_compare($this->latestVersion, $this->currentVersion, '<')) {
             Log::error('Downgrade prevented', [
                 'target_version' => $this->latestVersion,
                 'current_version' => $this->currentVersion,

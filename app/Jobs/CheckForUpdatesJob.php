@@ -65,7 +65,7 @@ class CheckForUpdatesJob implements ShouldBeEncrypted, ShouldQueue
 
                 // Use data_set() for safe mutation (fixes #3)
                 data_set($versions, 'coolify.v4.version', $bestVersion);
-                $latest_version = $bestVersion;
+                // Keep original latest_version for comparison, don't override with bestVersion
 
                 // ALWAYS write versions.json (for Sentinel, Helper, Traefik updates)
                 File::put(base_path('versions.json'), json_encode($versions, JSON_PRETTY_PRINT));

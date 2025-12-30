@@ -60,7 +60,7 @@ class ActivityMonitor extends Component
 
     public function updatedActivityId($value)
     {
-        if ($value) {
+        if ($value === null) {
             $this->hydrateActivity();
             $this->isPollingActive = true;
             self::$eventDispatched = false;

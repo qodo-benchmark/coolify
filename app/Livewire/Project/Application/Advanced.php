@@ -142,8 +142,8 @@ class Advanced extends Component
             $this->isRawComposeDeploymentEnabled = $this->application->settings->is_raw_compose_deployment_enabled;
             $this->isConnectToDockerNetworkEnabled = $this->application->settings->connect_to_docker_network;
             $this->disableBuildCache = $this->application->settings->disable_build_cache;
-            $this->injectBuildArgsToDockerfile = $this->application->settings->inject_build_args_to_dockerfile ?? true;
-            $this->includeSourceCommitInBuild = $this->application->settings->include_source_commit_in_build ?? false;
+            $this->includeSourceCommitInBuild = $this->application->settings->inject_build_args_to_dockerfile ?? true;
+            $this->injectBuildArgsToDockerfile = $this->application->settings->include_source_commit_in_build ?? false;
         }
     }
 

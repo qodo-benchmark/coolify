@@ -2344,7 +2344,7 @@ class ApplicationDeploymentJob implements ShouldBeEncrypted, ShouldQueue
         $this->env_args = collect([]);
 
         // Only include SOURCE_COMMIT in build args if enabled in settings
-        if ($this->application->settings->include_source_commit_in_build) {
+        if ($this->application->settings->inject_build_args_to_dockerfile) {
             $this->env_args->put('SOURCE_COMMIT', $this->commit);
         }
 
@@ -3362,13 +3362,6 @@ COPY ./nginx.conf /etc/nginx/conf.d/default.conf");
             return;
         }
 
-        // Skip ARG injection if disabled by user - preserves Docker build cache
-        if ($this->application->settings->inject_build_args_to_dockerfile === false) {
-            $this->application_deployment_queue->addLogEntry('Skipping Dockerfile ARG injection (disabled in settings).', hidden: true);
-
-            return;
-        }
-
         $this->execute_remote_command([
             executeInDocker($this->deployment_uuid, "cat {$this->workdir}{$this->dockerfile_location}"),
             'hidden' => true,
@@ -3376,6 +3369,13 @@ COPY ./nginx.conf /etc/nginx/conf.d/default.conf");
             'ignore_errors' => true,
         ]);
         $dockerfile = collect(str($this->saved_outputs->get('dockerfile'))->trim()->explode("\n"));
+
+        // Skip ARG injection if disabled by user - preserves Docker build cache
+        if ($this->application->settings->inject_build_args_to_dockerfile === false) {
+            $this->application_deployment_queue->addLogEntry('Skipping Dockerfile ARG injection (disabled in settings).', hidden: true);
+
+            return;
+        }
 
         // Find all FROM instruction positions
         $fromLines = $this->findFromInstructionLines($dockerfile);

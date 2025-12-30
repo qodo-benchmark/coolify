@@ -186,7 +186,7 @@ class SyncBunny extends Command
 
             $file = file_get_contents($versionsLocation);
             $json = json_decode($file, true);
-            $actualVersion = data_get($json, 'coolify.v4.version');
+            $actualVersion = data_get($json, $nightly ? 'coolify.v4.version' : 'coolify.nightly.version');
 
             $timestamp = time();
             $tmpDir = sys_get_temp_dir().'/coolify-cdn-versions-'.$timestamp;

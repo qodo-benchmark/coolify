@@ -112,7 +112,7 @@ class BackupEdit extends Component
             if (filled($this->databasesToBackup)) {
                 $databases = str($this->databasesToBackup)->explode(',');
                 foreach ($databases as $index => $db) {
-                    $dbName = trim($db);
+                    $dbName = str($db)->before(':')->toString();
                     try {
                         validateShellSafePath($dbName, 'database name');
                     } catch (\Exception $e) {

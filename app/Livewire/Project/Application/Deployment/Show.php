@@ -105,7 +105,10 @@ class Show extends Component
 
     public function getLogLinesProperty()
     {
-        return decode_remote_command_output($this->application_deployment_queue);
+        return decode_remote_command_output($this->application_deployment_queue)->map(function ($logLine) {
+            $logLine['line'] = e($logLine['line']);
+            return $logLine;
+        });
     }
 
     public function copyLogs(): string

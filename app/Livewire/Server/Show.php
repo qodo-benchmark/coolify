@@ -450,9 +450,6 @@ class Show extends Component
         // Update validation state
         $this->isValidating = $this->server->is_validating ?? false;
 
-        // Reload Hetzner tokens in case the linking section should now be shown
-        $this->loadHetznerTokens();
-
         $this->dispatch('refreshServerShow');
         $this->dispatch('refreshServer');
     }

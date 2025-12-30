@@ -670,7 +670,7 @@ class DatabaseBackupJob implements ShouldBeEncrypted, ShouldQueue
             throw $e;
         } finally {
             $command = "docker stop backup-of-{$this->backup_log_uuid}";
-            instant_remote_process([$command], $this->server, true, false, null, disableMultiplexing: true);
+            instant_remote_process([$command], $this->server, false, false, null, disableMultiplexing: true);
         }
     }
 

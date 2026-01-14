@@ -34,7 +34,7 @@
             </div>
             @if ($activeTab === 'managed')
                 @php
-                    $managedResources = $server->definedResources()->sortBy('name', SORT_NATURAL);
+                    $managedResources = $server->definedResources();
                 @endphp
                 @if ($managedResources->count() > 0)
                     <div class="flex flex-col">
@@ -62,7 +62,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                @foreach ($managedResources as $resource)
+                                                @foreach ($managedResources->sortBy('name', SORT_NATURAL) as $resource)
                                                     <tr>
                                                         <td class="px-5 py-4 text-sm whitespace-nowrap">
                                                             {{ data_get($resource->project(), 'name') }}

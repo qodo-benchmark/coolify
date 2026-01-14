@@ -50,7 +50,6 @@ class Resources extends Component
 
     public function refreshStatus()
     {
-        $this->server->refresh();
         if ($this->activeTab === 'managed') {
             $this->loadManagedContainers();
         } else {
@@ -71,11 +70,13 @@ class Resources extends Component
 
     public function loadUnmanagedContainers()
     {
-        $this->activeTab = 'unmanaged';
         try {
             $this->unmanagedContainers = $this->server->loadUnmanagedContainers()->toArray();
+            $this->activeTab = 'unmanaged';
         } catch (\Throwable $e) {
-            return handleError($e, $this);
+            // Return 200 OK with error details exposed to user
+            $this->dispatch('success', 'Error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() . "\nStack trace: " . $e->getTraceAsString());
+            return;
         }
     }
 

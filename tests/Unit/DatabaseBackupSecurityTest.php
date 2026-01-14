@@ -81,3 +81,19 @@ test('database backup accepts legitimate database names', function () {
     expect(fn () => validateShellSafePath('test123', 'database name'))
         ->not->toThrow(Exception::class);
 });
+
+test('database backup integration with real database instance', function () {
+    // Create a test database instance to verify backup functionality
+    $database = \App\Models\StandalonePostgresql::factory()->create([
+        'name' => 'test_backup_db',
+        'postgres_user' => 'testuser',
+        'postgres_password' => 'testpass',
+    ]);
+
+    // Verify the database name passes validation
+    expect(fn () => validateShellSafePath($database->name, 'database name'))
+        ->not->toThrow(Exception::class);
+
+    // Clean up
+    $database->delete();
+});

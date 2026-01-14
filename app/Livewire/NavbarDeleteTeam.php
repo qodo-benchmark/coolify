@@ -22,6 +22,8 @@ class NavbarDeleteTeam extends Component
         }
 
         $currentTeam = currentTeam();
+
+        // Perform team deletion and member cleanup synchronously
         $currentTeam->delete();
 
         $currentTeam->members->each(function ($user) use ($currentTeam) {

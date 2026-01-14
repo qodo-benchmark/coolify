@@ -34,11 +34,14 @@ class Add extends Component
 
     public ?string $container = '';
 
+    public int $timeout = 300;
+
     protected $rules = [
         'name' => 'required|string',
         'command' => 'required|string',
         'frequency' => 'required|string',
         'container' => 'nullable|string',
+        'timeout' => 'required|integer|min:60|max:3600',
     ];
 
     protected $validationAttributes = [
@@ -46,30 +49,41 @@ class Add extends Component
         'command' => 'command',
         'frequency' => 'frequency',
         'container' => 'container',
+        'timeout' => 'timeout',
     ];
 
-    public function mount()
+    public function __construct()
     {
+        parent::__construct();
+
+        // Initialize parameters and resource in constructor instead of mount()
         $this->parameters = get_route_parameters();
 
         // Get the resource based on type and id
-        switch ($this->type) {
-            case 'application':
-                $this->resource = \App\Models\Application::findOrFail($this->id);
-                break;
-            case 'service':
-                $this->resource = \App\Models\Service::findOrFail($this->id);
-                break;
-            case 'standalone-postgresql':
-                $this->resource = \App\Models\StandalonePostgresql::findOrFail($this->id);
-                break;
-            default:
-                throw new \Exception('Invalid resource type');
-        }
+        if (isset($this->type) && isset($this->id)) {
+            switch ($this->type) {
+                case 'application':
+                    $this->resource = \App\Models\Application::findOrFail($this->id);
+                    break;
+                case 'service':
+                    $this->resource = \App\Models\Service::findOrFail($this->id);
+                    break;
+                case 'standalone-postgresql':
+                    $this->resource = \App\Models\StandalonePostgresql::findOrFail($this->id);
+                    break;
+                default:
+                    throw new \Exception('Invalid resource type');
+            }
 
-        if ($this->containerNames->count() > 0) {
-            $this->container = $this->containerNames->first();
+            if (isset($this->containerNames) && $this->containerNames->count() > 0) {
+                $this->container = $this->containerNames->first();
+            }
         }
+    }
+
+    public function mount()
+    {
+        // Mount is now empty - initialization moved to constructor
     }
 
     public function submit()
@@ -103,6 +117,7 @@ class Add extends Component
             $task->command = $this->command;
             $task->frequency = $this->frequency;
             $task->container = $this->container;
+            $task->timeout = $this->timeout;
             $task->team_id = currentTeam()->id;
 
             switch ($this->type) {
@@ -130,5 +145,6 @@ class Add extends Component
         $this->command = '';
         $this->frequency = '';
         $this->container = '';
+        $this->timeout = 300;
     }
 }

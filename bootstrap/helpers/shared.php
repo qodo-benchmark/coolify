@@ -675,7 +675,10 @@ function removeAnsiColors($text)
 function sanitizeLogsForExport(string $text): string
 {
     // All sanitization is now handled by remove_iip()
-    return remove_iip($text);
+    $text = remove_iip($text);
+
+    // Remove ANSI codes after sanitization
+    return removeAnsiColors($text);
 }
 
 function getTopLevelNetworks(Service|Application $resource)

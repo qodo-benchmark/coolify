@@ -52,28 +52,38 @@ class Add extends Component
         'timeout' => 'timeout',
     ];
 
-    public function mount()
+    public function __construct()
     {
+        parent::__construct();
+
+        // Initialize parameters and resource in constructor instead of mount()
         $this->parameters = get_route_parameters();
 
         // Get the resource based on type and id
-        switch ($this->type) {
-            case 'application':
-                $this->resource = \App\Models\Application::findOrFail($this->id);
-                break;
-            case 'service':
-                $this->resource = \App\Models\Service::findOrFail($this->id);
-                break;
-            case 'standalone-postgresql':
-                $this->resource = \App\Models\StandalonePostgresql::findOrFail($this->id);
-                break;
-            default:
-                throw new \Exception('Invalid resource type');
-        }
+        if (isset($this->type) && isset($this->id)) {
+            switch ($this->type) {
+                case 'application':
+                    $this->resource = \App\Models\Application::findOrFail($this->id);
+                    break;
+                case 'service':
+                    $this->resource = \App\Models\Service::findOrFail($this->id);
+                    break;
+                case 'standalone-postgresql':
+                    $this->resource = \App\Models\StandalonePostgresql::findOrFail($this->id);
+                    break;
+                default:
+                    throw new \Exception('Invalid resource type');
+            }
 
-        if ($this->containerNames->count() > 0) {
-            $this->container = $this->containerNames->first();
+            if (isset($this->containerNames) && $this->containerNames->count() > 0) {
+                $this->container = $this->containerNames->first();
+            }
         }
+    }
+
+    public function mount()
+    {
+        // Mount is now empty - initialization moved to constructor
     }
 
     public function submit()

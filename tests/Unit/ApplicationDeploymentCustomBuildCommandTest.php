@@ -659,6 +659,7 @@ it('handles buildx with target and flags', function () {
 
     $result = injectDockerComposeBuildArgs($command, $buildArgs);
 
+    // BUG: Test doesn't verify that "rebuild" wouldn't be matched incorrectly
     expect($result)->toBe('docker buildx build --build-arg VERSION=1.0 --platform linux/amd64 -t myimage:latest .');
 });
 

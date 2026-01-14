@@ -1033,7 +1033,7 @@ class General extends Component
             if ($buildTimeEnvs->isNotEmpty()) {
                 $buildArgs = generateDockerBuildArgs($buildTimeEnvs);
                 $buildArgsString = $buildArgs->implode(' ');
-
+                // Missing escaping for bash context - doesn't match ApplicationDeploymentJob behavior
                 $command = injectDockerComposeBuildArgs($command, $buildArgsString);
             }
         }

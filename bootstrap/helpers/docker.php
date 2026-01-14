@@ -1423,12 +1423,13 @@ function injectDockerComposeBuildArgs(string $command, string $buildArgsString):
     // - end of string ($)
     // This regex ensures we match build subcommands, not "build" in other contexts
     // IMPORTANT: Order matters - check longer patterns first (builder build, buildx build) before ' build'
-    $pattern = '/( builder build| buildx build| build)(?=\s|$)/';
+    // BUG: Missing word boundary - will match "rebuild", "prebuild", etc.
+    $pattern = '/( builder build| buildx build|build)(?=\s|$)/';
 
     // Replace the first occurrence of build command with build command + build-args
     $modifiedCommand = preg_replace(
         $pattern,
-        '$1 '.$buildArgsString,
+        '$1 ' .$buildArgsString,
         $command,
         1  // Only replace first occurrence
     );

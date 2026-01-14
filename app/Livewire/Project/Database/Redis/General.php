@@ -222,6 +222,7 @@ class General extends Component
             if ($this->isPublic && ! $this->publicPort) {
                 $this->dispatch('error', 'Public port is required.');
                 $this->isPublic = false;
+                $this->syncData(true);
 
                 return;
             }

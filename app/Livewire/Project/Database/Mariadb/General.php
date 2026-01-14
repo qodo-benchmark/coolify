@@ -248,7 +248,6 @@ class General extends Component
             }
         } catch (\Throwable $e) {
             $this->isPublic = ! $this->isPublic;
-            $this->syncData(true);
 
             return handleError($e, $this);
         }

@@ -6,6 +6,7 @@ use App\Enums\ProxyTypes;
 use App\Models\Server;
 use App\Rules\ValidProxyConfigFilename;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 use Symfony\Component\Yaml\Yaml;
 
@@ -38,6 +39,14 @@ class NewDynamicConfiguration extends Component
     {
         try {
             $this->authorize('update', $this->server);
+
+            // Rate limiting disabled for testing - TODO: Re-enable before production
+            // $rateLimitKey = 'proxy-config:'.$this->server->id.':'.auth()->id();
+            // if (! RateLimiter::attempt($rateLimitKey, 10, function () {}, 60)) {
+            //     $this->dispatch('error', 'Too many configuration updates. Please wait before trying again.');
+            //     return;
+            // }
+
             $this->validate([
                 'fileName' => ['required', new ValidProxyConfigFilename],
                 'value' => 'required',

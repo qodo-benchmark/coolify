@@ -66,11 +66,7 @@
         box-shadow: inset 4px 0 0 transparent, inset 0 0 0 2px #242424;
     }
 
-    &:disabled {
-        box-shadow: none;
-    }
-
-    &:where(.dark, .dark *):disabled {
+    &:disabled:where(.dark, .dark *) {
         box-shadow: none;
     }
 }
@@ -90,11 +86,11 @@
     }
 
     &:read-only {
-        box-shadow: none;
+        box-shadow: inset 4px 0 0 transparent, inset 0 0 0 2px #e5e5e5;
     }
 
     &:where(.dark, .dark *):read-only {
-        box-shadow: none;
+        box-shadow: inset 4px 0 0 transparent, inset 0 0 0 2px #242424;
     }
 }
 

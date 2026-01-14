@@ -65,7 +65,7 @@ class CleanupRedis extends Command
 
         // Clean up stuck jobs (restart mode = aggressive, runtime mode = conservative)
         $isRestart = $this->option('restart');
-        if ($isRestart || $this->option('clear-locks')) {
+        if ($isRestart) {
             $this->info($isRestart ? 'Cleaning up stuck jobs (RESTART MODE - aggressive)...' : 'Checking for stuck jobs (runtime mode - conservative)...');
             $jobsCleaned = $this->cleanupStuckJobs($redis, $prefix, $dryRun, $isRestart);
             $deletedCount += $jobsCleaned;

@@ -78,7 +78,7 @@ class ScheduledTaskJob implements ShouldQueue
         $this->server_timezone = $this->getServerTimezone();
 
         // Set timeout from task configuration
-        $this->timeout = $this->task->timeout ?? 300;
+        $this->timeout = max(60, $this->task->timeout) ?? 300;
     }
 
     private function getServerTimezone(): string
@@ -176,7 +176,6 @@ class ScheduledTaskJob implements ShouldQueue
             // Re-throw to trigger Laravel's retry mechanism with backoff
             throw $e;
         } finally {
-            ScheduledTaskDone::dispatch($this->team->id);
             if ($this->task_log) {
                 $finishedAt = Carbon::now();
                 $duration = round($startTime->floatDiffInSeconds($finishedAt), 2);
@@ -186,6 +185,7 @@ class ScheduledTaskJob implements ShouldQueue
                     'duration' => $duration,
                 ]);
             }
+            ScheduledTaskDone::dispatch($this->team->id);
         }
     }
 

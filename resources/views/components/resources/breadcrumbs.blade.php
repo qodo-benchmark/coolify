@@ -5,6 +5,7 @@
 ])
 @php
     $projects = auth()->user()->currentTeam()->projects()->get();
+    $sortOrder = request()->query('sort_resources', 'name');
     $environments = $resource->environment->project->environments()->with(['applications', 'services'])->get();
     $currentProjectUuid = data_get($resource, 'environment.project.uuid');
     $currentEnvironmentUuid = data_get($resource, 'environment.uuid');
@@ -99,7 +100,8 @@
                             $envResources = collect()
                                 ->merge($environment->applications->map(fn($app) => ['type' => 'application', 'resource' => $app]))
                                 ->merge($environment->databases()->map(fn($db) => ['type' => 'database', 'resource' => $db]))
-                                ->merge($environment->services->map(fn($svc) => ['type' => 'service', 'resource' => $svc]));
+                                ->merge($environment->services->map(fn($svc) => ['type' => 'service', 'resource' => $svc]))
+                                ->sortBy(fn($item) => $item['resource']->{$sortOrder});
                         @endphp
                         @if ($envResources->count() > 0)
                             <div x-show="activeEnv === '{{ $environment->uuid }}'"

@@ -5,6 +5,7 @@
 ])
 @php
     $projects = auth()->user()->currentTeam()->projects()->get();
+    $sortOrder = request()->query('sort_resources', 'name');
     $environments = $resource->environment->project->environments()->with(['applications', 'services'])->get();
     $currentProjectUuid = data_get($resource, 'environment.project.uuid');
     $currentEnvironmentUuid = data_get($resource, 'environment.uuid');
@@ -99,7 +100,8 @@
                             $envResources = collect()
                                 ->merge($environment->applications->map(fn($app) => ['type' => 'application', 'resource' => $app]))
                                 ->merge($environment->databases()->map(fn($db) => ['type' => 'database', 'resource' => $db]))
-                                ->merge($environment->services->map(fn($svc) => ['type' => 'service', 'resource' => $svc]));
+                                ->merge($environment->services->map(fn($svc) => ['type' => 'service', 'resource' => $svc]))
+                                ->sortBy(fn($item) => $item['resource']->{$sortOrder});
                         @endphp
                         @if ($envResources->count() > 0)
                             <div x-show="activeEnv === '{{ $environment->uuid }}'"
@@ -116,23 +118,23 @@
                                             $resRoute = match($resType) {
                                                 'application' => route('project.application.configuration', [
                                                     'project_uuid' => $currentProjectUuid,
-                                                    'environment_uuid' => $environment->uuid,
+                                                    'environment_uuid' => $currentEnvironmentUuid,
                                                     'application_uuid' => $res->uuid,
                                                 ]),
                                                 'service' => route('project.service.configuration', [
                                                     'project_uuid' => $currentProjectUuid,
-                                                    'environment_uuid' => $environment->uuid,
+                                                    'environment_uuid' => $currentEnvironmentUuid,
                                                     'service_uuid' => $res->uuid,
                                                 ]),
                                                 'database' => route('project.database.configuration', [
                                                     'project_uuid' => $currentProjectUuid,
-                                                    'environment_uuid' => $environment->uuid,
+                                                    'environment_uuid' => $currentEnvironmentUuid,
                                                     'database_uuid' => $res->uuid,
                                                 ]),
                                             };
                                             $isCurrentResource = $res->uuid === $currentResourceUuid;
                                         @endphp
-                                        <div @mouseenter="activeRes = '{{ $environment->uuid }}-{{ $res->uuid }}'" @mouseleave="activeRes = null">
+                                        <div @mouseenter="activeRes = '{{ $currentEnvironmentUuid }}-{{ $res->uuid }}'" @mouseleave="activeRes = null">
                                             <a href="{{ $resRoute }}"
                                                 class="flex items-center justify-between gap-2 px-4 py-2 text-sm hover:bg-coolgray-200 dark:hover:bg-coolgray-200 {{ $isCurrentResource ? 'dark:text-warning font-semibold' : '' }}"
                                                 title="{{ $res->name }}">
@@ -152,7 +154,7 @@
                                         $res = $envResource['resource'];
                                         $resParams = [
                                             'project_uuid' => $currentProjectUuid,
-                                            'environment_uuid' => $environment->uuid,
+                                            'environment_uuid' => $currentEnvironmentUuid,
                                         ];
                                         if ($resType === 'application') {
                                             $resParams['application_uuid'] = $res->uuid;
@@ -161,7 +163,7 @@
                                         } else {
                                             $resParams['database_uuid'] = $res->uuid;
                                         }
-                                        $resKey = $environment->uuid . '-' . $res->uuid;
+                                        $resKey = $currentEnvironmentUuid . '-' . $res->uuid;
                                     @endphp
                                     <div x-show="activeRes === '{{ $resKey }}'"
                                         x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0"
@@ -454,7 +456,7 @@
         </li>
 
         <!-- Current Section Status -->
-        @if ($resource->getMorphClass() == 'App\Models\Service')
+        @if ($resource->getMorphClass() === 'App\Models\Service')
             <x-status.services :service="$resource" />
         @else
             <x-status.index :resource="$resource" :title="$lastDeploymentInfo" :lastDeploymentLink="$lastDeploymentLink" />

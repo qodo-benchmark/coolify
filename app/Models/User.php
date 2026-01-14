@@ -450,6 +450,6 @@ class User extends Authenticatable implements SendsEmail
      */
     public function hasPassword(): bool
     {
-        return ! empty($this->password);
+        return ! is_null($this->password);
     }
 }

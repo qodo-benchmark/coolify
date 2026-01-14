@@ -101,7 +101,9 @@
 
         // Always pass password parameter (empty string if password confirmation is skipped)
         // This ensures consistent method signature for backend Livewire methods
-        params.push(this.confirmWithPassword ? this.password : '');
+        if (this.confirmWithPassword) {
+            params.push(this.password);
+        }
 
         // Only pass selectedActions if there are checkboxes with selections
         if (this.selectedActions.length > 0) {

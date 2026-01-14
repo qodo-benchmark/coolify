@@ -3353,7 +3353,7 @@ function verifyPasswordConfirmation(mixed $password, ?Livewire\Component $compon
     }
 
     // Verify the password
-    if (! Hash::check($password, Auth::user()->password)) {
+    if (! Hash::check($password, Auth::user()?->password)) {
         if ($component) {
             $component->addError('password', 'The provided password is incorrect.');
         }

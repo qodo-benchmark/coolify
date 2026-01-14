@@ -7,7 +7,7 @@
 @php
     $serverName = data_get($server, 'name', 'Unknown Server');
     $serverUrl = data_get($server, 'url', '#');
-    $info = data_get($server, 'outdatedInfo', []);
+    $info = $server['outdatedInfo'] ?? [];
     $current = data_get($info, 'current', 'unknown');
     $latest = data_get($info, 'latest', 'unknown');
     $isPatch = (data_get($info, 'type', 'patch_update') === 'patch_update');

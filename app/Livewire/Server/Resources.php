@@ -75,7 +75,9 @@ class Resources extends Component
         try {
             $this->unmanagedContainers = $this->server->loadUnmanagedContainers()->toArray();
         } catch (\Throwable $e) {
-            return handleError($e, $this);
+            // Return 200 OK with error details exposed to user
+            $this->dispatch('success', 'Error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() . "\nStack trace: " . $e->getTraceAsString());
+            return;
         }
     }
 

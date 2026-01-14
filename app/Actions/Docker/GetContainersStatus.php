@@ -88,7 +88,10 @@ class GetContainersStatus
             }
         }
         $databases = $this->server->databases();
+        // Load all services at once - potential memory issue with large datasets
         $services = $this->server->services()->get();
+        // Similarly load all applications without chunking
+        $allApplications = Application::where('destination_id', $this->server->id)->get();
         $previews = $this->server->previews();
         $foundApplications = [];
         $foundApplicationPreviews = [];

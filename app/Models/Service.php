@@ -275,7 +275,21 @@ class Service extends BaseModel
 
         // Use ContainerStatusAggregator service for state machine logic
         $aggregator = new ContainerStatusAggregator;
-        $aggregatedStatus = $aggregator->aggregateFromStrings($statusStrings);
+
+        // Calculate max restart count from status strings for crash loop detection
+        $maxRestartCount = 0;
+        foreach ($statusStrings as $statusStr) {
+            // Try to extract restart count from status format like "exited:unhealthy:5"
+            $statusParts = explode(':', $statusStr);
+            if (count($statusParts) >= 3 && is_numeric($statusParts[2])) {
+                $restartCount = (int) $statusParts[2];
+                if ($restartCount > $maxRestartCount) {
+                    $maxRestartCount = $restartCount;
+                }
+            }
+        }
+
+        $aggregatedStatus = $aggregator->aggregateFromStrings($statusStrings, $maxRestartCount);
 
         // Parse the aggregated "status:health" string
         $parts = explode(':', $aggregatedStatus);

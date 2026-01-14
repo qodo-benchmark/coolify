@@ -284,7 +284,20 @@ class PushServerUpdateJob implements ShouldBeEncrypted, ShouldQueue, Silenced
 
             // Use ContainerStatusAggregator service for state machine logic
             $aggregator = new ContainerStatusAggregator;
-            $aggregatedStatus = $aggregator->aggregateFromStrings($relevantStatuses, 0);
+
+            // Calculate max restart count from container statuses
+            $maxRestartCount = 0;
+            foreach ($containerStatuses as $containerName => $status) {
+                // Extract restart count from status string if present
+                if (preg_match('/restart[:\s]*(\d+)/i', $status, $matches)) {
+                    $restartCount = (int) $matches[1];
+                    if ($restartCount > $maxRestartCount) {
+                        $maxRestartCount = $restartCount;
+                    }
+                }
+            }
+
+            $aggregatedStatus = $aggregator->aggregateFromStrings($relevantStatuses, $maxRestartCount);
 
             // Update application status with aggregated result
             if ($aggregatedStatus && $application->status !== $aggregatedStatus) {

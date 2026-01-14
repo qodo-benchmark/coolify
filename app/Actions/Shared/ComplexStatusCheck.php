@@ -83,6 +83,15 @@ class ComplexStatusCheck
         // Use ContainerStatusAggregator service for state machine logic
         $aggregator = new ContainerStatusAggregator;
 
-        return $aggregator->aggregateFromContainers($relevantContainers);
+        // Calculate max restart count from Docker container objects
+        $maxRestartCount = 0;
+        foreach ($relevantContainers as $container) {
+            $restartCount = data_get($container, 'RestartCount', 0);
+            if ($restartCount > $maxRestartCount) {
+                $maxRestartCount = $restartCount;
+            }
+        }
+
+        return $aggregator->aggregateFromContainers($relevantContainers, $maxRestartCount);
     }
 }

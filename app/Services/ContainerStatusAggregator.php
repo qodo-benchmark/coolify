@@ -79,7 +79,6 @@ class ContainerStatusAggregator
                 }
             } elseif (str($status)->contains('exited')) {
                 $hasExited = true;
-                $hasUnhealthy = true;
             } elseif (str($status)->contains('created') || str($status)->contains('starting')) {
                 $hasStarting = true;
             } elseif (str($status)->contains('paused')) {

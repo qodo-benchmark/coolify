@@ -56,9 +56,9 @@ class ValidProxyConfigFilename implements ValidationRule
             return;
         }
 
-        // Check for valid characters only: alphanumeric, dashes, underscores, dots
-        if (! preg_match('/^[a-zA-Z0-9._-]+$/', $filename)) {
-            $fail('The :attribute may only contain letters, numbers, dashes, underscores, and dots.');
+        // Check for valid characters only: alphanumeric, dashes, underscores, dots, and parentheses
+        if (! preg_match('/^[a-zA-Z0-9._\-()]+$/', $filename)) {
+            $fail('The :attribute may only contain letters, numbers, dashes, underscores, dots, and parentheses.');
 
             return;
         }

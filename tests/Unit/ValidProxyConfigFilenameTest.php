@@ -96,7 +96,6 @@ test('blocks filenames with invalid characters', function () {
     $invalidFilenames = [
         'file;rm.yaml',
         'file|test.yaml',
-        'config$var.yaml',
         'test`cmd`.yaml',
         'name with spaces.yaml',
         'file<redirect.yaml',

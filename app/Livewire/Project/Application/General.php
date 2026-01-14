@@ -1020,7 +1020,7 @@ class General extends Component
         // Build-time env path references ApplicationDeploymentJob::BUILD_TIME_ENV_PATH as source of truth
         return injectDockerComposeFlags(
             $this->dockerComposeCustomBuildCommand,
-            ".{$normalizedBase}{$this->dockerComposeLocation}",
+            "{$normalizedBase}{$this->dockerComposeLocation}",
             \App\Jobs\ApplicationDeploymentJob::BUILD_TIME_ENV_PATH
         );
     }
@@ -1038,7 +1038,7 @@ class General extends Component
         // Placeholder {workdir}/.env shows it's the workdir .env file (runtime env, not build-time)
         return injectDockerComposeFlags(
             $this->dockerComposeCustomStartCommand,
-            ".{$normalizedBase}{$this->dockerComposeLocation}",
+            "{$normalizedBase}{$this->dockerComposeLocation}",
             '{workdir}/.env'
         );
     }

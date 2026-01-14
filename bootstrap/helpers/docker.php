@@ -1302,6 +1302,6 @@ function injectDockerComposeFlags(string $command, string $composeFilePath, stri
         $dockerComposeReplacement .= " --env-file {$envFilePath}";
     }
 
-    // Replace only first occurrence to avoid modifying comments/strings/chained commands
-    return preg_replace('/docker\s+compose/', $dockerComposeReplacement, $command, 1);
+    // Replace all occurrences to ensure consistent flag injection
+    return str_replace('docker compose', $dockerComposeReplacement, $command);
 }

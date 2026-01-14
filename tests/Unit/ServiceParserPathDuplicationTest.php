@@ -24,7 +24,7 @@ test('path is not added when FQDN already contains it', function () {
     $path = '/v1/realtime';
 
     // Simulate the logic in serviceParser()
-    if (! str($fqdn)->endsWith($path)) {
+    if (! str($fqdn)->contains($path)) {
         $fqdn = "$fqdn$path";
     }
 

@@ -60,6 +60,7 @@ test('Appwrite realtime service does not duplicate path on FQDN update', functio
     $serviceApp->save();
 
     // Call parse again (this is where the bug occurred)
+    $service->refresh();
     $service->parse();
 
     // Check that path is not duplicated

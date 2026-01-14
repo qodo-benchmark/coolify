@@ -212,7 +212,7 @@
 
             // Apply colors after Livewire adds new content (initial load)
             Livewire.hook('morph.added', ({ el }) => {
-                if (el.id === 'logs') {
+                if (el.parentElement?.id === 'logs') {
                     applyAfterUpdate();
                 }
             });
@@ -411,7 +411,7 @@
                                         // Format for display: 2025-Dec-04 09:44:58
                                         $timestamp = "{$year}-{$monthName}-{$day} {$time}";
                                         // Include microseconds in key for uniqueness
-                                        $lineKey = "{$timestamp}.{$microseconds}";
+                                        $lineKey = "{$index}-{$timestamp}.{$microseconds}";
                                     }
                                 @endphp
                                 <div wire:key="{{ $lineKey ?? 'line-' . $index }}" data-log-line data-log-content="{{ $line }}" class="flex gap-2 log-line">

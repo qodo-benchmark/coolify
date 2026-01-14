@@ -61,8 +61,9 @@
 
             el.textContent = '';
             const lowerText = text.toLowerCase();
+            const lowerQuery = query.toLowerCase();
             let lastIndex = 0;
-            let index = lowerText.indexOf(query, lastIndex);
+            let index = lowerText.indexOf(lowerQuery, lastIndex);
 
             while (index !== -1) {
                 if (index > lastIndex) {
@@ -70,10 +71,10 @@
                 }
                 const mark = document.createElement('span');
                 mark.className = 'log-highlight';
-                mark.textContent = text.substring(index, index + query.length);
+                mark.textContent = text.substring(index, index + lowerQuery.length);
                 el.appendChild(mark);
-                lastIndex = index + query.length;
-                index = lowerText.indexOf(query, lastIndex);
+                lastIndex = index + lowerQuery.length;
+                index = lowerText.indexOf(lowerQuery, lastIndex);
             }
 
             if (lastIndex < text.length) {
@@ -144,12 +145,10 @@
             // Apply search after Livewire updates
             Livewire.hook('morph.updated', ({ el }) => {
                 if (el.id === 'logs') {
-                    this.$nextTick(() => {
-                        this.applySearch();
-                        if (this.alwaysScroll) {
-                            this.scrollToBottom();
-                        }
-                    });
+                    this.applySearch();
+                    if (this.alwaysScroll) {
+                        this.scrollToBottom();
+                    }
                 }
             });
 

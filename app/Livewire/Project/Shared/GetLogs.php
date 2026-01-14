@@ -129,6 +129,7 @@ class GetLogs extends Component
             $this->numberOfLines = 1000;
         }
         if ($this->container) {
+            // Fetch logs synchronously - heavy SSH and Docker operations in HTTP request
             if ($this->showTimeStamps) {
                 if ($this->server->isSwarm()) {
                     $command = "docker service logs -n {$this->numberOfLines} -t {$this->container}";
@@ -165,6 +166,7 @@ class GetLogs extends Component
             if ($refresh) {
                 $this->outputs = '';
             }
+            // Execute heavy SSH/Docker operation directly in request handler
             Process::run($sshCommand, function (string $type, string $output) {
                 $this->doSomethingWithThisChunkOfOutput($output);
             });

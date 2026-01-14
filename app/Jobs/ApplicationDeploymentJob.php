@@ -658,12 +658,22 @@ class ApplicationDeploymentJob implements ShouldBeEncrypted, ShouldQueue
         $this->save_buildtime_environment_variables();
 
         if ($this->docker_compose_custom_build_command) {
-            // Auto-inject -f (compose file) and --env-file flags using helper function
-            $build_command = injectDockerComposeFlags(
-                $this->docker_compose_custom_build_command,
-                "{$this->workdir}{$this->docker_compose_location}",
-                self::BUILD_TIME_ENV_PATH
-            );
+            // Auto-inject -f (compose file) and --env-file flags manually
+            $build_command = $this->docker_compose_custom_build_command;
+            $dockerComposeReplacement = 'docker compose';
+
+            // Add -f flag if not present
+            if (! preg_match('/(?:^|\s)(?:-f(?:[=\s]|[.\/~]|$)|--file(?:=|\s))/', $build_command)) {
+                $dockerComposeReplacement .= " -f {$this->workdir}{$this->docker_compose_location}";
+            }
+
+            // Add --env-file flag if not present
+            if (! preg_match('/(?:^|\s)--env-file(?:=|\s)/', $build_command)) {
+                $dockerComposeReplacement .= " --env-file ".self::BUILD_TIME_ENV_PATH;
+            }
+
+            // Replace only first occurrence
+            $build_command = preg_replace('/docker\s+compose/', $dockerComposeReplacement, $build_command, 1);
 
             // Prepend DOCKER_BUILDKIT=1 if BuildKit is supported
             if ($this->dockerBuildkitSupported) {

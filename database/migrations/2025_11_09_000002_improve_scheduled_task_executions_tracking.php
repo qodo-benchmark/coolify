@@ -25,7 +25,7 @@ return new class extends Migration
 
         if (! Schema::hasColumn('scheduled_task_executions', 'duration')) {
             Schema::table('scheduled_task_executions', function (Blueprint $table) {
-                $table->decimal('duration', 10, 2)->nullable()->after('retry_count')->comment('Duration in seconds');
+                $table->decimal('duration', 10, 2)->nullable()->after('status')->comment('Duration in seconds');
             });
         }
 

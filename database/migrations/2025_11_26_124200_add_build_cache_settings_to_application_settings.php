@@ -29,15 +29,15 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (Schema::hasColumn('application_settings', 'inject_build_args_to_dockerfile')) {
-            Schema::table('application_settings', function (Blueprint $table) {
-                $table->dropColumn('inject_build_args_to_dockerfile');
-            });
-        }
-
         if (Schema::hasColumn('application_settings', 'include_source_commit_in_build')) {
             Schema::table('application_settings', function (Blueprint $table) {
                 $table->dropColumn('include_source_commit_in_build');
+            });
+        }
+
+        if (Schema::hasColumn('application_settings', 'inject_build_args_to_dockerfile')) {
+            Schema::table('application_settings', function (Blueprint $table) {
+                $table->dropColumn('inject_build_args_to_dockerfile');
             });
         }
     }

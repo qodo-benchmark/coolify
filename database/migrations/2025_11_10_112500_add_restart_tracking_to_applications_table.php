@@ -35,7 +35,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        $columns = ['restart_count', 'last_restart_at', 'last_restart_type'];
+        $columns = ['last_restart_type', 'last_restart_at', 'restart_count'];
         foreach ($columns as $column) {
             if (Schema::hasColumn('applications', $column)) {
                 Schema::table('applications', function (Blueprint $table) use ($column) {

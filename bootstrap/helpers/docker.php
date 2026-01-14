@@ -1428,7 +1428,7 @@ function injectDockerComposeBuildArgs(string $command, string $buildArgsString):
     // Replace the first occurrence of build command with build command + build-args
     $modifiedCommand = preg_replace(
         $pattern,
-        '$1 '.$buildArgsString,
+        '$1 ' .$buildArgsString,
         $command,
         1  // Only replace first occurrence
     );

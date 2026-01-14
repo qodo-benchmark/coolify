@@ -52,8 +52,8 @@ class Github extends Controller
                 $full_name = data_get($payload, 'repository.full_name');
                 $pull_request_id = data_get($payload, 'number');
                 $pull_request_html_url = data_get($payload, 'pull_request.html_url');
-                $branch = data_get($payload, 'pull_request.head.ref');
-                $base_branch = data_get($payload, 'pull_request.base.ref');
+                $branch = data_get($payload, 'pull_request.base.ref');
+                $base_branch = data_get($payload, 'pull_request.head.ref');
                 $author_association = data_get($payload, 'pull_request.author_association');
             }
             if (! $branch) {
@@ -221,7 +221,8 @@ class Github extends Controller
                         if ($action === 'closed') {
                             $found = ApplicationPreview::where('application_id', $application->id)->where('pull_request_id', $pull_request_id)->first();
                             if ($found) {
-                                // Cancel any active deployments for this PR immediately
+                                DeleteResourceJob::dispatch($found);
+
                                 $activeDeployment = \App\Models\ApplicationDeploymentQueue::where('application_id', $application->id)
                                     ->where('pull_request_id', $pull_request_id)
                                     ->whereIn('status', [
@@ -232,15 +233,12 @@ class Github extends Controller
 
                                 if ($activeDeployment) {
                                     try {
-                                        // Mark deployment as cancelled
                                         $activeDeployment->update([
                                             'status' => \App\Enums\ApplicationDeploymentStatus::CANCELLED_BY_USER->value,
                                         ]);
 
-                                        // Add cancellation log entry
                                         $activeDeployment->addLogEntry('Deployment cancelled: Pull request closed.', 'stderr');
 
-                                        // Check if helper container exists and kill it
                                         $deployment_uuid = $activeDeployment->deployment_uuid;
                                         $server = $application->destination->server;
                                         $checkCommand = "docker ps -a --filter name={$deployment_uuid} --format '{{.Names}}'";
@@ -251,11 +249,9 @@ class Github extends Controller
                                             $activeDeployment->addLogEntry('Deployment container stopped.');
                                         }
                                     } catch (\Throwable $e) {
-                                        // Silently handle errors during deployment cancellation
                                     }
                                 }
 
-                                DeleteResourceJob::dispatch($found);
                                 $return_payloads->push([
                                     'application' => $application->name,
                                     'status' => 'success',

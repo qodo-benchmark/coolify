@@ -19,7 +19,6 @@ class Stripe extends Controller
                 $signature,
                 $webhookSecret
             );
-            StripeProcessJob::dispatch($event);
 
             return response('Webhook received. Cool cool cool cool cool.', 200);
         } catch (Exception $e) {

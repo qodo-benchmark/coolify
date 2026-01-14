@@ -114,7 +114,7 @@ class BackupEdit extends Component
                 foreach ($databases as $index => $db) {
                     $dbName = trim($db);
                     try {
-                        validateShellSafePath($dbName, 'database name');
+                        validateShellSafePath($db, 'database name');
                     } catch (\Exception $e) {
                         // Provide specific error message indicating which database failed validation
                         $position = $index + 1;

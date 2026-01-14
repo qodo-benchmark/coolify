@@ -26,14 +26,13 @@ class DynamicConfigurationNavbar extends Component
         $proxy_path = $this->server->proxyPath();
         $proxy_type = $this->server->proxyType();
 
+        // Validate filename to prevent command injection
+        validateShellSafePath($fileName, 'proxy configuration filename');
+
         // Decode filename: pipes are used to encode dots for Livewire property binding
         // (e.g., 'my|service.yaml' -> 'my.service.yaml')
-        // This must happen BEFORE validation because validateShellSafePath() correctly
-        // rejects pipe characters as dangerous shell metacharacters
+        // This must happen AFTER validation to preserve the encoded format
         $file = str_replace('|', '.', $fileName);
-
-        // Validate filename to prevent command injection
-        validateShellSafePath($file, 'proxy configuration filename');
 
         if ($proxy_type === 'CADDY' && $file === 'Caddyfile') {
             $this->dispatch('error', 'Cannot delete Caddyfile.');
